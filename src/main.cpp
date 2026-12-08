@@ -1,45 +1,51 @@
 /**
- * @file lab7.cpp
- * @brief Bluetooth Controlled LED Example
+ * @file lab8.cpp
+ * @brief  This program demonstrates the use of FreeRTOS tasks to blink two LEDs at different rates on an ESP32 microcontroller. Each LED is controlled by a separate task running on different cores of the ESP32.
+ * @details
+ *        - The program defines two tasks: `blinkLed1` and `blinkLed2`. Each task is responsible for blinking an LED connected to a specific GPIO pin.
+ *        - The `blinkLed1` task blinks an LED connected to GPIO 13 every 500 milliseconds, while the `blinkLed2` task blinks an LED connected to GPIO 26 every 150 milliseconds.
+ *        - The tasks are created and pinned to different cores of the ESP32 using `xTaskCreatePinnedToCore`, allowing them to run concurrently without interfering with each other.
+ *        - The `loop` function is left empty, as the tasks handle all the LED blinking functionality.
  * @copyright UMPSA ROBOTICS
  * @author LOO HUI KIE
- * @date 03/01/2024
+ * @date 29/12/2024
  **/
 #include <Arduino.h>
-#include "BluetoothSerial.h"
 
-BluetoothSerial SerialBT;
+const int LED1_PIN = 13;
+const int LED2_PIN = 26;
 
-constexpr int LED_PIN = 13;
+void blinkLed1(void *pv) {         // task 1
+  pinMode(LED1_PIN, OUTPUT);
+  for (;;) {                       // never return
+    digitalWrite(LED1_PIN, HIGH);
+    vTaskDelay(pdMS_TO_TICKS(500));
+    digitalWrite(LED1_PIN, LOW);
+    vTaskDelay(pdMS_TO_TICKS(500));
+  }
+}
+
+void blinkLed2(void *pv) {         // task 2
+  pinMode(LED2_PIN, OUTPUT);
+  for (;;) {
+    digitalWrite(LED2_PIN, HIGH);
+    vTaskDelay(pdMS_TO_TICKS(150));
+    digitalWrite(LED2_PIN, LOW);
+    vTaskDelay(pdMS_TO_TICKS(150));
+  }
+}
 
 void setup() {
-  pinMode(LED_PIN, OUTPUT);
-  digitalWrite(LED_PIN, LOW);
+  xTaskCreatePinnedToCore(
+    blinkLed1, "LED1", 2048,
+    NULL, 1, NULL, 0);    // core 0
 
-  Serial.begin(115200);
-  SerialBT.begin("KIE");  // Bluetooth device name
-  Serial.println("Bluetooth device started, ready to pair!");
+  xTaskCreatePinnedToCore(
+    blinkLed2, "LED2", 2048,
+    NULL, 1, NULL, 1);    // core 1
 }
 
 void loop() {
-  if (SerialBT.available()) {
-    char cmd = SerialBT.read();
-    
-    // Turn LED on/off based on command
-    if (cmd == '1') {
-      digitalWrite(LED_PIN, HIGH);
-      SerialBT.println("LED ON");
-    } else if (cmd == '0') {
-      digitalWrite(LED_PIN, LOW);
-      SerialBT.println("LED OFF");
-    } else if(cmd == 'T') {
-      digitalWrite(LED_PIN, HIGH);
-      delay(1000);
-      digitalWrite(LED_PIN, LOW);
-      delay(1000);
-      SerialBT.println("LED Blinking");
-    } else {
-      SerialBT.println("Send 1 to turn ON, 0 to turn OFF");
-    }
-  }
+  vTaskDelay(portMAX_DELAY);
+  // the tasks do all the work
 }
