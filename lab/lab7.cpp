@@ -3,7 +3,7 @@
  * @brief Bluetooth Controlled LED Example
  * @copyright UMPSA ROBOTICS
  * @author LOO HUI KIE
- * @date 03/01/2024
+ * @date 03/01/2026
  **/
 #include <Arduino.h>
 #include "BluetoothSerial.h"
