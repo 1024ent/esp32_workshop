@@ -29,6 +29,8 @@ void handleFile(const char* path, const char* type);
 void setup() {
     Serial.begin(115200);
     pinMode(LDR_PIN, INPUT);
+    pinMode(14, OUTPUT);  // Set supply pin
+    digitalWrite(14, HIGH);  // Set supply pin to HIGH
 
     connectToWiFi();
 
